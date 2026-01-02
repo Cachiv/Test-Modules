@@ -50,12 +50,14 @@ $(OBJDIR)/%.cpp.o: %.cpp
 
 .PHONY: init
 init:
-	mkdir -p $(OBJDIR)
 	mkdir -p $(OUTDIR)
+	mkdir -p $(OBJDIR)
+	mkdir -p $(MODDIR)
 
 .PHONY: clean
 clean:
 	rm -rf $(OUTDIR)
+	rm -rf gcm.cache
 
 .PHONY: refresh
 refresh: clean init
