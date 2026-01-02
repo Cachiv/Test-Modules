@@ -5,14 +5,20 @@ SOURCES = main.cpp
 MODULES = example_module.cppm
 CXXFLAGS = -Wall -Wextra -std=c++20
 # Module addition
-CXXFLAGS_MODULE_LOAD = -fmodule-file=example_module=$(MODDIR)/example_module.cppm.pcm
-LDFLAGS = 
+CXXFLAGS_MODULE_LOAD =
+MODULE_FLAGS =
+LDFLAGS =
 OUTFILENAME = cvModules
 CXX = g++
 CC = gcc
 LD = g++
 
 OUTNAME = $(OUTDIR)/$(OUTFILENAME)
+
+.PHONY: gcc
+gcc: CXXFLAGS += -fmodules-ts
+gcc: MODULE_FLAGS += -c -x c++
+gcc: modules
 
 .PHONY: run
 run: modules
@@ -22,7 +28,8 @@ run: modules
 clang: CXX = clang++
 clang: CC = clang
 clang: LD = clang++
-clang: MODULE_FLAGS = --precompile -x c++-module
+clang: MODULE_FLAGS += --precompile -x c++-module
+clang: CXXFLAGS_MODULE_LOAD += -fmodule-file=example_module=$(MODDIR)/example_module.cppm.pcm
 clang: run
 
 .PHONY: modules
