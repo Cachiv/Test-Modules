@@ -13,6 +13,12 @@ CXX = g++
 CC = gcc
 LD = g++
 
+# Linux / MSVC
+MODEXT = pcm
+OBJNAME_FLAG = -o 
+OUTNAME_FLAG = -o 
+COMPILEONLY_FLAG = -c
+
 OUTNAME = $(OUTDIR)/$(OUTFILENAME)
 
 .PHONY: gcc
@@ -32,21 +38,34 @@ clang: MODULE_FLAGS += --precompile -x c++-module
 clang: CXXFLAGS_MODULE_LOAD += -fmodule-file=example_module=$(MODDIR)/example_module.cppm.pcm
 clang: run
 
+.PHONY: msvc
+msvc: CXX = cl
+msvc: CC = cl
+msvc: LD = cl
+msvc: CXXFLAGS = /EHsc /std:c++20
+msvc: MODULE_FLAGS = /interface /TP
+msvc: CXXFLAGS_MODULE_LOAD = /reference example_module=example_module.ifc
+msvc: MODEXT = ifc
+msvc: OBJNAME_FLAG = /Fo
+msvc: OUTNAME_FLAG = /Fe
+msvc: COMPILEONLY_FLAG = /c
+msvc: run
+
 .PHONY: modules
-modules: OBJECTS := $(SOURCES:%=$(OBJDIR)/%.o) $(MODULES:%=$(MODDIR)/%.pcm)
+modules: OBJECTS := $(SOURCES:%=$(OBJDIR)/%.o) $(MODULES:%=$(MODDIR)/%.$(MODEXT))
 modules: $(OUTNAME)
 
 $(OUTNAME): $(SOURCES:%=$(OBJDIR)/%.o)
-$(OUTNAME): $(MODULES:%=$(MODDIR)/%.pcm)
-	$(LD) $(OBJECTS) $(LDFLAGS) -o $@
+$(OUTNAME): $(MODULES:%=$(MODDIR)/%.$(MODEXT))
+	$(LD) $(OBJECTS) $(LDFLAGS) $(OUTNAME_FLAG)$@
 
-$(MODDIR)/%.cppm.pcm: %.cppm
+$(MODDIR)/%.cppm.$(MODEXT): %.cppm
 	@mkdir -p $(dir $@)
-	$(CXX) $(CXXFLAGS) $(MODULE_FLAGS) $< -o $@
+	$(CXX) $(CXXFLAGS) $(MODULE_FLAGS) $< $(OBJNAME_FLAG)$@
 
 $(OBJDIR)/%.cpp.o: %.cpp
 	@mkdir -p $(dir $@)
-	$(CXX) $(CXXFLAGS) $(CXXFLAGS_MODULE_LOAD) -c $< -o $@
+	$(CXX) $(CXXFLAGS) $(CXXFLAGS_MODULE_LOAD) $(COMPILEONLY_FLAG) $< $(OBJNAME_FLAG)$@
 
 .PHONY: init
 init:
